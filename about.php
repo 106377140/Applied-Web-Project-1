@@ -3,6 +3,22 @@
 $pageTitle = "About Us";
 $currentPage = "about.php";
 include 'header.inc'; 
+require_once('settings.php');
+
+// default value for $conn
+$conn = NULL;
+
+try {
+    
+    $conn = mysqli_connect($host, $user, $pwd, $sql_db);
+    $result = $conn->query("SELECT * FROM about");
+    $contribution = $result->fetch_all(MYSQLI_ASSOC);
+    mysqli_close($conn);
+
+} catch (mysqli_sql_exception $error) { 
+    error_log($error->getMessage());
+}
+
 ?>
 
 <!-- embedded css -->
@@ -52,33 +68,37 @@ include 'header.inc';
 
             <section>
                 <h2>Member Contributions & Quotes</h2>
-                <dl>
-                    <dt><strong>Văn Gia Thụy</strong> <span class="student-id">ID: 106377140</span></dt>
-                    <dd>
-                        <p><strong>Contribution: </strong>Responsible for developing the Footer and the Home Page.</p>
-                        <p><strong>Quote: </strong>"Thà muộn còn hơn không :)." -> <em>Translation: Better late than
-                                never!</em></p>
-                    </dd>
 
-                    <dt><strong>Phạm Phước Văn</strong> <span class="student-id">ID: 106396530</span>
-                    </dt>
-                    <dd>
-                        <p><strong>Contribution: </strong>Responsible for developing the Jobs Page.</p>
-                        <p><strong>Quote: </strong>"Ăn là hạnh phúc." -> <em>Translation: Eating is happiness.</em></p>
-                    </dd>
-                    <dt><strong>Trần Thị Thùy Linh</strong> <span class="student-id">ID: 105953248</span>
-                    </dt>
-                    <dd>
-                        <p><strong>Contribution: </strong>Responsible for developing the Apply Page.</p>
-                        <p><strong>Quote: </strong>"Tự lo, tự vui." -> <em>Translation: Self-care? Self-joy</em>.</p>
-                    </dd>
-                    <dt><strong>Đông Thanh Gia Nguyên</strong> <span class="student-id">ID: 104977470</span>
-                    </dt>
-                    <dd>
-                        <p><strong>Contribution: </strong>Responsible for developing the About Page.</p>
-                        <p><strong>Quote: </strong>"Chịu thôi chứ sao giờ." -> <em>Translation: It is what it is.</em></p>
-                    </dd>
-                </dl>
+                <!-- If failed to connect to database -->
+                <?php if ($conn != NULL): ?>
+
+                    <!-- If table has no data -->
+                    <?php if (empty($contribution)): ?>
+                        <h3>No contributions listed.</h3>
+
+                    <?php else: ?>
+
+                        <dl>
+                        <!-- Iterates through the associative array -->
+                        <?php foreach ($contribution as $row): ?>
+                            <dt>
+                                <strong><?= htmlspecialchars($row["student_name"]) ?></strong>
+                                <span class="student-id">ID: <?= htmlspecialchars($row["student_id"]) ?></span>
+                            </dt>
+                            <dd>
+                                <p><strong>Part 1 Contribution: </strong><?= htmlspecialchars($row["project1_contribution"]) ?></p>
+                                <p><strong>Part 2 Contribution: </strong><?= htmlspecialchars($row["project2_contribution"]) ?></p>
+                                <p><strong>Quote: </strong><?= htmlspecialchars($row["student_quote"]) ?></em></p>
+                            </dd>
+                        <?php endforeach; ?>
+                        </dl>
+
+                    <?php endif; ?>
+
+                <?php else: ?>
+                    <h3>Can't connect to database.</h3>
+                <?php endif; ?>
+
             </section>
 
             
