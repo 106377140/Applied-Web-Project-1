@@ -15,11 +15,12 @@
             </div>
 
             <div class="search-container">
-                <div class="search-bar">
-                    <label for="site-search" class="sr-only">Search site</label>
-                    <input type="text" id="site-search" placeholder="Search site...">
-                    <button type="button">Search</button>
-                </div>
+                <!-- Header search: sends the keyword to the job search on jobs.php -->
+                <form class="search-bar" method="get" action="jobs.php" role="search">
+                    <label for="site-search" class="sr-only">Search jobs</label>
+                    <input type="search" id="site-search" name="search" maxlength="50" placeholder="Search jobs...">
+                    <button type="submit">Search</button>
+                </form>
                 <?php if ($loggedIn): ?>
                     <div>
                         <p class=user-status>Logged in as: <?= $_SESSION["username"] ?></p>

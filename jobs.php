@@ -1,15 +1,66 @@
-<!--
+<?php
+/*
     Jobs page - Techsync
     Author: Phạm Phước Văn
-    Acknowledgement: GenAI (Gemini) was used to help create this page.
-    The content was checked and edited by Phạm Phước Văn.
--->
+*/
 
-<!-- header -->
-<?php 
 $pageTitle = "Jobs";
 $currentPage = "jobs.php";
-include 'header.inc'; 
+
+require_once 'settings.php';
+
+// Make database errors throw exceptions so they can be caught below
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+// Keyword from the search form (GET), e.g. jobs.php?search=designer
+$search = trim($_GET["search"] ?? "");
+
+// Escape the LIKE wildcards so a "%" or "_" typed by the user is searched literally
+$searchPattern = "%" . addcslashes($search, "%_\\") . "%";
+
+$jobs = [];
+$errorMessage = "";
+
+try {
+    // Search all text fields of each job. An empty search ("%%") matches every job.
+    // Prepared statement: the keyword is sent separately, so it cannot change the SQL (no SQL injection).
+    $sql = "SELECT * FROM jobs
+            WHERE CONCAT_WS(' ', job_ref, title, category, tagline, description,
+                            reports_to, responsibilities, essential_reqs, preferable_reqs)
+                  LIKE ?
+            ORDER BY job_ref";
+
+    $stmt = mysqli_prepare($conn, $sql);
+    mysqli_stmt_bind_param($stmt, "s", $searchPattern);
+    mysqli_stmt_execute($stmt);
+
+    $result = mysqli_stmt_get_result($stmt);
+    $jobs = mysqli_fetch_all($result, MYSQLI_ASSOC);
+
+    mysqli_stmt_close($stmt);
+} catch (mysqli_sql_exception $e) {
+    // e.g. jobs.sql has not been imported yet: log the details, show a friendly message
+    error_log("jobs.php: " . $e->getMessage());
+    $errorMessage = "Job listings are unavailable right now. Please try again later.";
+}
+
+mysqli_close($conn);
+
+$jobCount = count($jobs);
+
+// Prints a list field (one item per line in the database) as <li> items
+function printListItems($text)
+{
+    foreach (explode("\n", $text ?? "") as $item) {
+        $item = trim($item);
+
+        if ($item !== "") {
+            echo "<li>" . htmlspecialchars($item) . "</li>\n";
+        }
+    }
+}
+
+include 'header.inc';
 ?>
 
   <style>
@@ -25,6 +76,14 @@ include 'header.inc';
     .job-ref {
       color: #2368a8;
       font-weight: bold;
+    }
+
+    .jobs-search {
+      margin-bottom: 15px;
+    }
+
+    .jobs-message {
+      margin-bottom: 25px;
     }
   </style>
 </head>
@@ -70,40 +129,69 @@ include 'header.inc';
       </p>
     </aside>
 
+    <!-- Job Search (GET, so a search can be bookmarked or shared) -->
+    <form class="search-container jobs-search" method="get" action="jobs.php" role="search">
+      <label for="job-search">Search jobs by title, reference number, skill or keyword</label>
+
+      <div class="search-bar">
+        <input type="search" id="job-search" name="search" maxlength="50"
+               placeholder="e.g. Figma, FED01, developer"
+               value="<?= htmlspecialchars($search) ?>">
+        <button type="submit">Search</button>
+      </div>
+    </form>
+
+    <!-- Search result summary -->
+    <?php if ($errorMessage !== ""): ?>
+      <p class="jobs-message" role="alert"><?= htmlspecialchars($errorMessage) ?></p>
+    <?php elseif ($search !== "" && $jobCount === 0): ?>
+      <p class="jobs-message">
+        No jobs match "<?= htmlspecialchars($search) ?>".
+        Try another keyword or <a href="jobs.php">show all jobs</a>.
+      </p>
+    <?php elseif ($search !== ""): ?>
+      <p class="jobs-message">
+        <?= $jobCount ?> <?= $jobCount === 1 ? "job" : "jobs" ?> found for
+        "<?= htmlspecialchars($search) ?>".
+        <a href="jobs.php">Show all jobs</a>
+      </p>
+    <?php elseif ($jobCount === 0): ?>
+      <p class="jobs-message">There are no open positions at the moment.</p>
+    <?php endif; ?>
+
+    <?php if ($jobCount > 0): ?>
     <div class="jobs-grid">
-    <!-- Job 1: Front-End Web Developer -->
+      <!-- One job card per row of the jobs table -->
+      <?php foreach ($jobs as $job): ?>
       <article class="job-section job-card">
         <div class="job-card-header">
           <div>
-            <span class="job-category">DEVELOPMENT</span>
-            <h3>Front-End Web Developer</h3>
-            <p class="job-tagline">
-              Build accessible and reponsive web experiences.
-            </p>
+            <span class="job-category"><?= htmlspecialchars($job["category"]) ?></span>
+            <h3><?= htmlspecialchars($job["title"]) ?></h3>
+            <p class="job-tagline"><?= htmlspecialchars($job["tagline"]) ?></p>
           </div>
 
-          <span class="job-reference-badge">FED01</span>
+          <span class="job-reference-badge"><?= htmlspecialchars($job["job_ref"]) ?></span>
         </div>
 
         <div class="job-card-body">
 
-        <!-- Job Description -->
+          <!-- Job Description -->
           <section>
             <h4>Job Description</h4>
 
-            <p>
-              As a Front-End Web Developer, you will build and update websites for
-              our clients using HTML and CSS. The websites must be easy to use and
-              work well on both computers and mobile phones.
-            </p>
+            <p><?= htmlspecialchars($job["description"]) ?></p>
           </section>
 
           <!-- Salary and Reporting Line -->
           <section>
             <h4>Salary and Reporting Line</h4>
 
-            <p>Salary: $75,000 - $90,000 per year</p>
-            <p>Reports to: Lead Front-End Developer</p>
+            <p>
+              Salary: $<?= number_format($job["salary_min"]) ?>
+              - $<?= number_format($job["salary_max"]) ?> per year
+            </p>
+            <p>Reports to: <?= htmlspecialchars($job["reports_to"]) ?></p>
           </section>
 
           <!-- Key Responsibilities -->
@@ -111,10 +199,7 @@ include 'header.inc';
             <h4>Key Responsibilities</h4>
 
             <ol>
-              <li>Create web pages using HTML5 and CSS3</li>
-              <li>Make sure all pages follow accessibility guidelines</li>
-              <li>Test websites on different browsers and devices</li>
-              <li>Work with the team and update tasks in Jira</li>
+              <?php printListItems($job["responsibilities"]); ?>
             </ol>
           </section>
 
@@ -123,17 +208,16 @@ include 'header.inc';
             <h4>Essential Requirements</h4>
 
             <ul>
-              <li>Good knowledge of HTML and CSS</li>
-              <li>Experience using Git and GitHub</li>
-              <li>Basic understanding of web accessibility</li>
+              <?php printListItems($job["essential_reqs"]); ?>
             </ul>
 
+            <?php if (trim($job["preferable_reqs"] ?? "") !== ""): ?>
             <h4>Preferable Requirements</h4>
 
             <ul>
-              <li>A degree in Information Technology</li>
-              <li>Some experience with JavaScript</li>
+              <?php printListItems($job["preferable_reqs"]); ?>
             </ul>
+            <?php endif; ?>
           </section>
 
         </div>
@@ -142,75 +226,9 @@ include 'header.inc';
           <a href="apply.php" class="apply-button">Apply for this Role &rarr;</a>
         </footer>
       </article>
-
-      <!-- Job 2: UX/UI Designer -->
-      <article class="job-section job-card">
-        <div class="job-card-header">
-          <div>
-            <span class="job-category">DESIGN & USER EXPERIENCE</span>
-            <h3>UX/UI Designer</h3>
-            <p class="job-tagline">
-              Design intuitive, inclusive and engaging digital experiences.
-            </p>
-          </div>
-
-          <span class="job-reference-badge">UXD02</span>
-        </div>
-
-        <div class="job-card-body">
-        <!-- Job Description -->
-          <section>
-            <h4>Job Description</h4>
-
-            <p>
-              As a UX/UI Designer, you will design the layout and look of our
-              websites. You will make sure our designs are clear, simple and
-              accessible for all users.
-            </p>
-          </section>
-
-          <!-- Salary and Reporting Line -->
-          <section>
-            <h4>Salary and Reporting Line</h4>
-
-            <p>Salary: $80,000 - $95,000 per year</p>
-            <p>Reports to: Design Manager</p>
-          </section>
-
-          <!-- Key Responsibilities -->
-          <section>
-            <h4>Key Responsibilities</h4>
-
-            <ol>
-              <li>Create wireframes and designs using Figma</li>
-              <li>Talk to users to understand what they need</li>
-              <li>Work with developers to build the designs</li>
-            </ol>
-          </section>
-
-          <!-- Requirements -->
-          <section>
-            <h4>Essential Requirements</h4>
-
-            <ul>
-              <li>A portfolio of design projects</li>
-              <li>Experience using Figma or a similar tool</li>
-            </ul>
-
-            <h4>Preferable Requirements</h4>
-
-            <ul>
-              <li>Basic knowledge of HTML and CSS</li>
-              <li>Experience designing for mobile devices</li>
-            </ul>
-          </section>
-
-        </div>
-        <footer class="job-card-footer">
-          <a href="apply.php" class="apply-button">Apply for this Role &rarr;</a>
-        </footer>
-      </article>
+      <?php endforeach; ?>
     </div>
+    <?php endif; ?>
   </main>
 
 <?php include 'footer.inc'; ?>
