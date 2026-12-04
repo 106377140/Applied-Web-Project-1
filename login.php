@@ -5,6 +5,7 @@ $currentPage = "login.php";
 include 'header.inc'; 
 include 'nav.inc';
 
+// gets login error data from 
 $error = $_SESSION["login_error"] ?? null;
 
 unset($_SESSION["login_error"]);

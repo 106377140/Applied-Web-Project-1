@@ -2,10 +2,15 @@
 require_once "session_config.php";
 
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $username = trim($_POST["username"]);
-    $userPwd = $_POST["pwd"];
+    $username = trim($_POST["username"] ?? "");
+    $userPwd = $_POST["pwd"] ?? "";
 
     require_once "settings.php";
+
+    if (empty($username) || empty($userPwd)) {
+        $_SESSION["login_error"] = "Please fill in all fields.";
+        exit;
+    }
 
     $query = "SELECT * FROM users WHERE username = ?";
     $stmt = $conn->prepare($query);
@@ -20,6 +25,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             session_regenerate_id(true);
             $_SESSION["username"] = $user["username"];
             $_SESSION["last_regeneration"] = time();
+            $_SESSION["last_activity"] = time();
 
             header("Location: manage.php");
             exit;
@@ -32,6 +38,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $_SESSION["login_error"] = "Invalid username or password.";
 
     header("Location: login.php");
+    exit;
 
 } else {
     header("Location: index.php");
