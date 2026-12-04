@@ -1,6 +1,13 @@
 <?php
     $loggedIn = isLoggedIn();
+    $currentPage = $currentPage ?? "";
+
+    if ($loggedIn && empty($_SESSION["csrf_token"])) {
+        $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+    }
 ?>
+</head>
+
 <body>
     <header class="site-header">
         <div class="header-container">
@@ -23,7 +30,10 @@
                 </form>
                 <?php if ($loggedIn): ?>
                     <div>
-                        <p class=user-status>Logged in as: <?= $_SESSION["username"] ?></p>
+                        <p class="user-status">
+                            Logged in as:
+                            <?= htmlspecialchars($_SESSION["username"] ?? "", ENT_QUOTES, "UTF-8") ?>
+                        </p>
        
                     </div>
                 <?php endif; ?>
@@ -41,9 +51,15 @@
                     <li><a href="manage.php" class="<?=($currentPage == 'manage.php') ? 'active' : ''?>">Manage</a></li>
                     <li>
                         <form action="logout.php" method="post">
+
+                            <input type="hidden"
+                                name="csrf_token"
+                                value="<?= htmlspecialchars($_SESSION["csrf_token"]) ?>">
+
                             <button type="submit">
                                 Log out
                             </button>
+
                         </form>
                     </li>
                 <?php else: ?>
