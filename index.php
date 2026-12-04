@@ -1,4 +1,3 @@
-<!-- header -->
 <?php 
 $pageTitle = "Home";
 $currentPage = "index.php";
@@ -11,7 +10,6 @@ include 'header.inc';
             background-image: linear-gradient(180deg, rgba(249, 251, 253, 1) 42%, rgba(186, 205, 224, 1) 100%);
         }
     </style>
-</head>
 
 
 <!-- nav section -->
