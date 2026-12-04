@@ -1,22 +1,23 @@
-<!-- header -->
-<?php 
+
+<?php
 $pageTitle = "Management";
 $currentPage = "manage.php";
 
 require_once 'auth.php';
+
 if (!isLoggedIn()) {
     header("Location: login.php");
+    exit;
 }
 
-include 'header.inc'; 
-
-
+include 'header.inc';
 include 'nav.inc';
 ?>
 
-</head>
+<main class="management-container">
 
-<main>
+    <h1>HR Management</h1>
+    <p>Manage Expression of Interest (EOI) applications.</p>
 
 </main>
 
