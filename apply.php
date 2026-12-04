@@ -1,5 +1,3 @@
-
-<!-- header -->
 <?php 
 $pageTitle = "Job Application";
 $currentPage = "apply.php";
@@ -12,7 +10,6 @@ include 'header.inc';
             text-align: center;
         }
     </style>
-</head>
 
 <!-- nav section -->
 <?php include 'nav.inc'; ?>
@@ -171,8 +168,10 @@ include 'header.inc';
                     Phone Number *
                 </label>
 
-                <input type="tel" id="phone" name="phone" pattern="[0-9]{8,12}" title="Enter 8 to 12 digits" required>
-            </div>
+                <input type="tel" id="phone" name="phone"
+                    pattern="[0-9]{8,12}"
+                    maxlength="12"
+                    title="Enter 8 to 12 digits" required>
 
             <!-- Skills -->
             <fieldset class="form-group">

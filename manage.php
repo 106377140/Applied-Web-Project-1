@@ -19,12 +19,61 @@ if (!$conn) {
 mysqli_set_charset($conn, "utf8mb4");
 
 $message = "";
+if (empty($_SESSION["csrf_token"])) {
+    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
+}
+
+// =====================================
+// DELETE EOIs BY JOB REFERENCE
+// =====================================
+
+if ($_SERVER["REQUEST_METHOD"] === "POST"
+    && isset($_POST["delete_eoi"])) {
+
+    $jobref = trim($_POST["delete_jobref"] ?? "");
+
+    if (!hash_equals(
+        $_SESSION["csrf_token"],
+        $_POST["csrf_token"] ?? ""
+    )) {
+        $message = "Invalid security token.";
+
+    } elseif (!preg_match('/^[A-Za-z0-9]{5}$/', $jobref)) {
+        $message = "Invalid job reference number.";
+
+    } else {
+        $deleteSql = "DELETE FROM eoi WHERE jobref = ?";
+
+        $deleteStmt = mysqli_prepare($conn, $deleteSql);
+
+        mysqli_stmt_bind_param($deleteStmt, "s", $jobref);
+        mysqli_stmt_execute($deleteStmt);
+
+        $deletedCount = mysqli_stmt_affected_rows($deleteStmt);
+
+        mysqli_stmt_close($deleteStmt);
+
+        if ($deletedCount > 0) {
+            $message = "$deletedCount EOI application(s) deleted successfully.";
+        } else {
+            $message = "No EOI applications found for this job reference.";
+        }
+    }
+}
 
 // =====================================
 // UPDATE EOI STATUS
 // =====================================
 
 if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["update_status"])) {
+
+    if (!hash_equals(
+        $_SESSION["csrf_token"],
+        $_POST["csrf_token"] ?? ""
+    )) {
+        http_response_code(403);
+        exit("Invalid security token.");
+    }
 
     $eoiNumber = filter_var($_POST["eoi_number"] ?? "", FILTER_VALIDATE_INT);
     $newStatus = $_POST["status"] ?? "";
@@ -72,23 +121,14 @@ if (isset($_GET["updated"])) {
 $search = trim($_GET["search"] ?? "");
 $mode = $_GET["mode"] ?? "both";
 
-$firstTerm = "";
-$lastTerm = "";
+$allowedModes = ["first", "last", "both", "jobref"];
 
-if ($search !== "") {
-
-    if ($mode === "first") {
-        $firstTerm = $search;
-    } elseif ($mode === "last") {
-        $lastTerm = $search;
-    } else {
-        $firstTerm = $search;
-        $lastTerm = $search;
-    }
+if(!in_array($mode, $allowedModes, true)) {
+    $mode = "both";
 }
 
-$firstLike = "%" . $firstTerm . "%";
-$lastLike = "%" . $lastTerm . "%";
+$search = preg_replace('/\s+/', ' ', $search);
+$searchLike = "%" . $search . "%";
 
 // =====================================
 // SORT FIELD
@@ -119,21 +159,53 @@ if (!in_array($direction, ["ASC", "DESC"], true)) {
 // LIST ALL EOIs
 // =====================================
 
-$sql = "SELECT * FROM eoi
-        WHERE (? = '' OR firstname LIKE ?)
-        AND (? = '' OR lastname LIKE ?)
-        ORDER BY `$sort` $direction";
+$sql = "SELECT * FROM eoi";
+
+if ($search !== "") {
+    switch ($mode) {
+        case "first":
+            $sql .= " WHERE firstname LIKE ?";
+            break;
+
+        case "last":
+            $sql .= " WHERE lastname LIKE ?";
+            break;
+
+        case "jobref":
+            $sql .= " WHERE jobref = ?";
+            break;
+
+        default:
+            $sql .= " WHERE (
+                firstname LIKE ?
+                OR lastname LIKE ?
+                OR CONCAT(firstname, ' ', lastname) LIKE ?
+                OR CONCAT(lastname, ' ', firstname) LIKE ?
+            )";
+            break;
+    }
+}
+
+$sql .= " ORDER BY `$sort` $direction";
 
 $stmt = mysqli_prepare($conn, $sql);
 
-mysqli_stmt_bind_param(
-    $stmt,
-    "ssss",
-    $firstTerm,
-    $firstLike,
-    $lastTerm,
-    $lastLike
-);
+if ($search !== "") {
+    if ($mode === "both") {
+        mysqli_stmt_bind_param(
+            $stmt,
+            "ssss",
+            $searchLike,
+            $searchLike,
+            $searchLike,
+            $searchLike
+        );
+    } elseif ($mode === "jobref") {
+        mysqli_stmt_bind_param($stmt, "s", $search);
+    } else {
+        mysqli_stmt_bind_param($stmt, "s", $searchLike);
+    }
+}
 
 mysqli_stmt_execute($stmt);
 
@@ -166,7 +238,7 @@ include 'nav.inc';
             <input
                 type="text"
                 name="search"
-                placeholder="Enter applicant name"
+                placeholder="Enter applicant name or job reference"
                 value="<?php echo htmlspecialchars($search); ?>"
             >
 
@@ -187,11 +259,44 @@ include 'nav.inc';
                     Both Names
                 </option>
 
+                <option value="jobref"
+                    <?php echo $mode === "jobref" ? "selected" : ""; ?>>
+                    Job Reference
+                </option>
+
             </select>
 
             <button type="submit">Search</button>
 
             <a class="show-all-eoi" href="manage.php">Show All EOIs</a>
+
+        </form>
+
+    </section>
+
+    <!-- DELETE EOIs -->
+
+    <section class="management-section">
+
+        <h2>Delete EOIs by Job Reference</h2>
+
+        <form method="POST" action="manage.php"
+            onsubmit="return confirm('Are you sure you want to delete all applications for this job reference?');">
+
+            <input type="hidden"
+                name="csrf_token"
+                value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
+
+            <input type="text"
+                name="delete_jobref"
+                placeholder="Enter job reference"
+                maxlength="5"
+                pattern="[A-Za-z0-9]{5}"
+                required>
+
+            <button type="submit" name="delete_eoi">
+                Delete EOIs
+            </button>
 
         </form>
 
@@ -273,6 +378,7 @@ include 'nav.inc';
                         <th>Last Name</th>
                         <th>Email</th>
                         <th>Phone</th>
+                        <th>Details</th>
                         <th>Status</th>
                         <th>Update Status</th>
                     </tr>
@@ -311,12 +417,58 @@ include 'nav.inc';
                                 </td>
 
                                 <td>
+                                    <details class="applicant-details">
+
+                                        <summary>View Details</summary>
+
+                                        <p><strong>Date of Birth:</strong>
+                                            <?php echo htmlspecialchars(
+                                                date("d/m/Y", strtotime($row["dob"]))
+                                            ); ?>
+                                        </p>
+
+                                        <p><strong>Gender:</strong>
+                                            <?php echo htmlspecialchars($row["gender"]); ?>
+                                        </p>
+
+                                        <p><strong>Address:</strong>
+                                            <?php echo htmlspecialchars($row["address"]); ?>
+                                        </p>
+
+                                        <p><strong>Suburb:</strong>
+                                            <?php echo htmlspecialchars($row["suburb"]); ?>
+                                        </p>
+
+                                        <p><strong>State:</strong>
+                                            <?php echo htmlspecialchars($row["state"]); ?>
+                                        </p>
+
+                                        <p><strong>Postcode:</strong>
+                                            <?php echo htmlspecialchars($row["postcode"]); ?>
+                                        </p>
+
+                                        <p><strong>Skills:</strong>
+                                            <?php echo htmlspecialchars($row["skills"] ?? ""); ?>
+                                        </p>
+
+                                        <p><strong>Other Skills:</strong>
+                                            <?php echo htmlspecialchars($row["otherskills"] ?? ""); ?>
+                                        </p>
+
+                                    </details>
+                                </td>
+
+                                <td>
                                     <?php echo htmlspecialchars($row["status"]); ?>
                                 </td>
 
                                 <td>
 
                                     <form method="POST" action="manage.php">
+
+                                        <input type="hidden"
+                                            name="csrf_token"
+                                            value="<?php echo htmlspecialchars($_SESSION['csrf_token']); ?>">
 
                                         <input
                                             type="hidden"
@@ -367,7 +519,7 @@ include 'nav.inc';
                     <?php else: ?>
 
                         <tr>
-                            <td colspan="8">
+                            <td colspan="9">
                                 No EOI applications found.
                             </td>
                         </tr>

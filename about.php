@@ -1,4 +1,3 @@
-<!-- header -->
 <?php 
 $pageTitle = "About Us";
 $currentPage = "about.php";
@@ -26,7 +25,6 @@ if ($conn != NULL) {
             border-bottom-color: #c7e0d1;
         }
     </style>
-</head>
 
 <!-- nav section -->
 <?php include 'nav.inc'; ?>

@@ -15,10 +15,7 @@ function clean_input($data) {
         return "";
     }
 
-    $data = trim($data);
-    $data = stripslashes($data);
-
-    return $data;
+    return trim($data);
 }
 
 #Retrieve application form data
@@ -47,10 +44,8 @@ function show_result($success, $errors = [], $eoi_number = null) {
     $currentPage = "apply.php";
 
     include "header.inc";
+    include "nav.inc";
     ?>
-    </head>
-
-    <?php include "nav.inc"; ?>
 
     <main class="eoi-result-page">
 
@@ -195,11 +190,15 @@ if (!preg_match('/^[0-9]{8,12}$/', $phone)) {
     $errors[] = "Phone number must contain 8 to 12 digits.";
 }
 
-#Validate valid skills
+#Validate technical skills
 $valid_skills = ['HTML', 'CSS', 'Python', 'SQL'];
 
 if (!is_array($skills)) {
     $errors[] = "Invalid skills selection.";
+
+} elseif (empty($skills)) {
+    $errors[] = "Please select at least one technical skill.";
+
 } else {
     foreach ($skills as $skill) {
         if (!in_array($skill, $valid_skills, true)) {
@@ -208,9 +207,6 @@ if (!is_array($skills)) {
         }
     }
 }
-
-#Display validation errors
-
 #Display validation errors
 if (!empty($errors)) {
     show_result(false, $errors);
