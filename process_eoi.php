@@ -15,10 +15,7 @@ function clean_input($data) {
         return "";
     }
 
-    $data = trim($data);
-    $data = stripslashes($data);
-
-    return $data;
+    return trim($data);
 }
 
 #Retrieve application form data
@@ -47,10 +44,8 @@ function show_result($success, $errors = [], $eoi_number = null) {
     $currentPage = "apply.php";
 
     include "header.inc";
+    include "nav.inc";
     ?>
-    </head>
-
-    <?php include "nav.inc"; ?>
 
     <main class="eoi-result-page">
 
