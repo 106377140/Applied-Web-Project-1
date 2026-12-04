@@ -1,53 +1,22 @@
-<!DOCTYPE html>
-<html lang="en">
+<!-- header -->
+<?php 
+$pageTitle = "Home";
+$currentPage = "index.php";
+include 'header.inc'; 
+?>
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Techsync | Home</title>
-
-    <link rel="stylesheet" href="styles.css">
-    <link rel="icon" type="image/x-icon" href="favicon.ico">
-
+<!-- embedded css -->
     <style>
         body {
             background-image: linear-gradient(180deg, rgba(249, 251, 253, 1) 42%, rgba(186, 205, 224, 1) 100%);
         }
     </style>
-
 </head>
 
-<body>
-    <header class="site-header">
-        <div class="header-container">
-            <div class="brand-identity">
-                <a href="index.html">
-                    <img src="images/logoipsum-438.png" alt="Techsync Company Logo" class="logo">
-                </a>
-                <div class="brand-text">
-                    <h1 style="letter-spacing: 0.5px;">Techsync</h1>
-                    <p class="slogan">Streamlining Web Project Development</p>
-                </div>
-            </div>
 
-            <div class="search-container">
-                <label for="site-search" class="sr-only">Search site</label>
-                <input type="text" id="site-search" placeholder="Search site...">
-                <button type="button">Search</button>
-            </div>
-        </div>
+<!-- nav section -->
+<?php include 'nav.inc'; ?>
 
-        <!-- Nav Menu -->
-        <nav class="common-nav" aria-label="Main Navigation">
-            <ul>
-                <li><a href="index.html" class="active">Home</a></li>
-                <li><a href="jobs.html">Jobs</a></li>
-                <li><a href="about.html">About Us</a></li>
-                <li><a href="apply.html">Apply</a></li>
-            </ul>
-        </nav>
-    </header>
 
     <main class="home-page">
 
@@ -129,21 +98,4 @@
 
     </main>
 
-
-    <footer class="site-footer">
-        <div class="footer-container">
-            <p>&copy; 2026 Techsync. All rights reserved.</p>
-            <ul class="footer-links">
-                <li><a href="https://106377140.github.io/Applied-Web-Project-1">Live Github Page</a></li>
-                <li><a href="https://techsync.atlassian.net/jira/software/projects/SCRUM/summary" target="_blank"
-                        rel="noopener">Jira Project</a></li>
-                <li><a href="https://github.com/106377140/Applied-Web-Project-1" target="_blank" rel="noopener">GitHub
-                        Repository</a></li>
-                <li><a href="mailto:106377140@student.swin.edu.au">106377140@student.swin.edu.au</a></li>
-            </ul>
-        </div>
-    </footer>
-
-</body>
-
-</html>
+<?php include 'footer.inc'; ?>
