@@ -1103,5 +1103,89 @@ body {
         padding: 16px;
     }
 
+}
 
+
+/* EOI Application Result */
+
+.eoi-result-page {
+    padding: 60px 20px;
+    background-color: #f5f7fa;
+    min-height: 65vh;
+}
+
+.eoi-result-card {
+    max-width: 750px;
+    margin: 0 auto;
+    padding: 40px;
+    background: #ffffff;
+    border-radius: 8px;
+    border-top: 5px solid #193456;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    text-align: center;
+}
+
+.eoi-result-card h2 {
+    color: #193456;
+    margin: 20px 0;
+}
+
+.eoi-icon {
+    width: 70px;
+    height: 70px;
+    line-height: 70px;
+    border-radius: 50%;
+    font-size: 36px;
+    margin: 0 auto 20px;
+}
+
+.eoi-success {
+    background-color: #e6f5ec;
+    color: #198754;
+}
+
+.eoi-error {
+    background-color: #fce8e8;
+    color: #c0392b;
+}
+
+.eoi-reference {
+    background-color: #f0f4f8;
+    padding: 25px;
+    margin: 25px 0;
+    border-radius: 6px;
+}
+
+.eoi-reference strong {
+    display: block;
+    font-size: 36px;
+    color: #193456;
+    margin: 10px 0;
+}
+
+.eoi-error-list {
+    background-color: #fff5f5;
+    color: #a83232;
+    padding: 25px 40px;
+    margin: 25px 0;
+    text-align: left;
+    border-radius: 6px;
+}
+
+.eoi-error-list li {
+    margin-bottom: 10px;
+}
+
+.eoi-button {
+    display: inline-block;
+    padding: 12px 25px;
+    background-color: #193456;
+    color: #ffffff;
+    text-decoration: none;
+    border-radius: 5px;
+    margin-top: 15px;
+}
+
+.eoi-button:hover {
+    background-color: #2868a9;
 }

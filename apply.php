@@ -34,13 +34,15 @@ include 'header.inc';
 
         </section>
 
-        <form action="https://mercury.swin.edu.au/it000000/formtest.php" method="post" class="application-form">
+        <form action="process_eoi.php" method="post" class="application-form" novalidate>
 
             <!-- Job Reference -->
             <div class="form-group form-full">
                 <label for="jobref">
                     Job Reference Number *
                 </label>
+
+                <small>Enter the 5-character reference shown on the Jobs page (e.g. FED01 or UXD02).</small>
 
                 <input type="text" id="jobref" name="jobref" pattern="[A-Za-z0-9]{5}" maxlength="5"
                     title="Enter exactly 5 letters or numbers" required>
@@ -71,8 +73,6 @@ include 'header.inc';
                 <label for="dob">
                     Date of Birth *
                 </label>
-
-                <small>Enter the 5-character reference shown on the Jobs page (e.g. FED01 or UXD02).</small>
 
                 <input type="text" id="dob" name="dob" 
                     placeholder="dd/mm/yyyy" 
