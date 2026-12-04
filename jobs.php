@@ -65,6 +65,13 @@ include 'header.inc';
 
   <style>
     /* Embedded CSS for the Jobs page */
+
+    /* Make <main> grow to contain the floated aside, so it never
+       overlaps the footer when there are few or no job cards */
+    .jobs-page {
+      display: flow-root;
+    }
+
     .jobs-intro {
       margin-bottom: 30px;
     }
