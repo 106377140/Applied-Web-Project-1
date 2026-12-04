@@ -16,7 +16,7 @@ session_start();
 
 
 if (isset($_SESSION["username"])) {
-    // get cookie paramaters
+    // get default cookie paramaters
     $params = session_get_cookie_params();
 
     // Check if session has timed out
@@ -25,7 +25,8 @@ if (isset($_SESSION["username"])) {
         session_unset();
         session_destroy();
         // Clear cookies
-        $params['expires'] = time() - 42000;
+        unset($params["lifetime"]);
+        $params["expires"] = time() - 42000;
         setcookie(session_name(), '', $params);
         // Redirect to logout page
         header('Location: login.php');
@@ -48,7 +49,8 @@ if (isset($_SESSION["username"])) {
     }
 
     // refresh cookie expiration
-    $params['expires'] = time() + 1200;
+    $params["expires"] = time() + 1200;
+    unset($params["lifetime"]);
     setcookie(session_name(), session_id(), $params);
 
 }
