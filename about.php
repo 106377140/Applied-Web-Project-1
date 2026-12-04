@@ -3,20 +3,14 @@
 $pageTitle = "About Us";
 $currentPage = "about.php";
 include 'header.inc'; 
-require_once('settings.php');
-
 // default value for $conn
 $conn = NULL;
+require_once('settings.php');
 
-try {
-    
-    $conn = mysqli_connect($host, $user, $pwd, $sql_db);
-    $result = $conn->query("SELECT * FROM about");
+if ($conn != NULL) {
+    $result = $conn->query("SELECT * FROM student_contributions");
     $contribution = $result->fetch_all(MYSQLI_ASSOC);
     mysqli_close($conn);
-
-} catch (mysqli_sql_exception $error) { 
-    error_log($error->getMessage());
 }
 
 ?>

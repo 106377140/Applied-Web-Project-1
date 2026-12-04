@@ -1,3 +1,6 @@
+<?php
+    $loggedIn = isLoggedIn();
+?>
 <body>
     <header class="site-header">
         <div class="header-container">
@@ -12,9 +15,17 @@
             </div>
 
             <div class="search-container">
-                <label for="site-search" class="sr-only">Search site</label>
-                <input type="text" id="site-search" placeholder="Search site...">
-                <button type="button">Search</button>
+                <div class="search-bar">
+                    <label for="site-search" class="sr-only">Search site</label>
+                    <input type="text" id="site-search" placeholder="Search site...">
+                    <button type="button">Search</button>
+                </div>
+                <?php if ($loggedIn): ?>
+                    <div>
+                        <p class=user-status>Logged in as: <?= $_SESSION["username"] ?></p>
+       
+                    </div>
+                <?php endif; ?>
             </div>
         </div>
 
@@ -25,7 +36,18 @@
                 <li><a href="jobs.php" class="<?=($currentPage == 'jobs.php') ? 'active' : ''?>">Jobs</a></li>
                 <li><a href="about.php" class="<?=($currentPage == 'about.php') ? 'active' : ''?>">About Us</a></li>
                 <li><a href="apply.php" class="<?=($currentPage == 'apply.php') ? 'active' : ''?>">Apply</a></li>
-                <li><a href="manage.php" class="<?=($currentPage == 'manage.php') ? 'active' : ''?>">Manage</a></li>
+                <?php if ($loggedIn): ?>
+                    <li><a href="manage.php" class="<?=($currentPage == 'manage.php') ? 'active' : ''?>">Manage</a></li>
+                    <li>
+                        <form action="logout.php" method="post">
+                            <button type="submit">
+                                Log out
+                            </button>
+                        </form>
+                    </li>
+                <?php else: ?>
+                    <li><a href="login.php" class="<?=($currentPage == 'login.php') ? 'active' : ''?>">Login</a></li>
+                <?php endif; ?>
             </ul>
         </nav>
     </header>

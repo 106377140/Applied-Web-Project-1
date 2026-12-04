@@ -1,3 +1,9 @@
+<?php
+
+require_once "session_config.php";
+require_once "auth.php";
+?>
+
 <!DOCTYPE html>
 <html lang="en">
 
