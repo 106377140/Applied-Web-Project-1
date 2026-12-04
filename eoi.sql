@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 04, 2026 at 06:29 AM
+-- Generation Time: Dec 04, 2026 at 01:38 PM
 -- Server version: 10.11.16-MariaDB
 -- PHP Version: 8.5.12
 
@@ -43,8 +43,19 @@ CREATE TABLE IF NOT EXISTS `eoi` (
   `skills` varchar(255) DEFAULT NULL,
   `otherskills` text DEFAULT NULL,
   `status` enum('New','Current','Final') NOT NULL DEFAULT 'New',
-  PRIMARY KEY (`EOInumber`)
+  PRIMARY KEY (`EOInumber`),
+  KEY `fk_eoi_jobref` (`jobref`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+--
+-- Constraints for dumped tables
+--
+
+--
+-- Constraints for table `eoi`
+--
+ALTER TABLE `eoi`
+  ADD CONSTRAINT `fk_eoi_jobref` FOREIGN KEY (`jobref`) REFERENCES `jobs` (`jobref`) ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
