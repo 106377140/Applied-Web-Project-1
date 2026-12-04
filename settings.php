@@ -10,4 +10,5 @@ try {
 
 } catch (mysqli_sql_exception $error) { 
     error_log($error->getMessage());
+    $conn = NULL;
 }
