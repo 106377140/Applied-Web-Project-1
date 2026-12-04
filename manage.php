@@ -191,64 +191,7 @@ include 'nav.inc';
 
             <button type="submit">Search</button>
 
-            <a href="manage.php">Show All EOIs</a>
-
-        </form>
-
-    </section>
-
-    <!-- SORT FIELD -->
-
-    <section class="management-section">
-
-        <h2>Sort Results</h2>
-
-        <form method="GET" action="manage.php">
-
-            <input
-                type="hidden"
-                name="search"
-                value="<?php echo htmlspecialchars($search); ?>"
-            >
-
-            <input
-                type="hidden"
-                name="mode"
-                value="<?php echo htmlspecialchars($mode); ?>"
-            >
-
-            <label for="sort">Sort by:</label>
-
-            <select name="sort" id="sort">
-
-                <?php foreach ($allowedSortFields as $field): ?>
-
-                    <option value="<?php echo $field; ?>"
-                        <?php echo $sort === $field ? "selected" : ""; ?>>
-
-                        <?php echo htmlspecialchars($field); ?>
-
-                    </option>
-
-                <?php endforeach; ?>
-
-            </select>
-
-            <select name="direction">
-
-                <option value="ASC"
-                    <?php echo $direction === "ASC" ? "selected" : ""; ?>>
-                    Ascending
-                </option>
-
-                <option value="DESC"
-                    <?php echo $direction === "DESC" ? "selected" : ""; ?>>
-                    Descending
-                </option>
-
-            </select>
-
-            <button type="submit">Sort</button>
+            <a class="show-all-eoi" href="manage.php">Show All EOIs</a>
 
         </form>
 
@@ -258,12 +201,65 @@ include 'nav.inc';
 
     <section class="management-section">
 
-        <h2>EOI Applications</h2>
+        <div class="management-results-sort">
+            <div>
+                <h2>EOI Applications</h2>
 
-        <p>
-            Total results:
-            <strong><?php echo mysqli_num_rows($result); ?></strong>
-        </p>
+                <p>
+                    Total results:
+                    <strong><?php echo mysqli_num_rows($result); ?></strong>
+                </p>
+            </div>
+
+            <form method="GET" action="manage.php">
+
+                <input
+                    type="hidden"
+                    name="search"
+                    value="<?php echo htmlspecialchars($search); ?>"
+                >
+
+                <input
+                    type="hidden"
+                    name="mode"
+                    value="<?php echo htmlspecialchars($mode); ?>"
+                >
+
+                <label for="sort">Sort by:</label>
+
+                <select name="sort" id="sort">
+
+                    <?php foreach ($allowedSortFields as $field): ?>
+
+                        <option value="<?php echo $field; ?>"
+                            <?php echo $sort === $field ? "selected" : ""; ?>>
+
+                            <?php echo htmlspecialchars($field); ?>
+
+                        </option>
+
+                    <?php endforeach; ?>
+
+                </select>
+
+                <select name="direction">
+
+                    <option value="ASC"
+                        <?php echo $direction === "ASC" ? "selected" : ""; ?>>
+                        Ascending
+                    </option>
+
+                    <option value="DESC"
+                        <?php echo $direction === "DESC" ? "selected" : ""; ?>>
+                        Descending
+                    </option>
+
+                </select>
+
+                <button type="submit">Sort</button>
+
+            </form>
+        </div>
 
         <div class="table-wrapper">
 

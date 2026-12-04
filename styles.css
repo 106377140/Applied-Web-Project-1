@@ -94,7 +94,8 @@ body {
     box-shadow: rgba(0, 0, 0, 0.35) 0px 5px 15px;
 }
 
-.home-section h2 {
+.home-section h2,
+.management-section h2 {
     color: #1a365d;
     margin-bottom: 1rem;
 }
@@ -146,7 +147,7 @@ body {
 }
 
 .home-page th:first-child,
-.about-page th:first-child
+.about-page th:first-child,
 .eoi-table th:first-child {
     border-left: 1px solid #1a365d;
 }
@@ -553,7 +554,8 @@ body {
     gap: 28px 30px;
 }
 
-.application-form .form-group {
+.application-form .form-group,
+.management-container .form-group {
     display: flex;
     flex-direction: column;
     gap: 8px;
@@ -576,7 +578,9 @@ body {
 .application-form input:not([type="radio"]):not([type="checkbox"]),
 .application-form select,
 .application-form textarea,
-.login-form input {
+.login-form input,
+.management-container input,
+.management-container select {
     width: 100%;
     padding: 13px 15px;
 
@@ -595,14 +599,18 @@ body {
 .application-form input:not([type="radio"]):not([type="checkbox"]):hover,
 .application-form select:hover,
 .application-form textarea:hover,
-.login-form input:hover {
+.login-form input:hover,
+.management-container input:hover,
+.management-container select:hover {
     border-color: #3182ce;
 }
 
 .application-form input:focus-visible,
 .application-form select:focus-visible,
 .application-form textarea:focus-visible,
-.login-form input:focus-visible {
+.login-form input:focus-visible,
+.management-container input:focus-visible,
+.management-container select:focus-visible {
     outline: 2px solid #3182ce;
     outline-offset: 2px;
     border-color: #3182ce;
@@ -691,7 +699,9 @@ body {
 }
 
 .form-buttons button,
-.login-form button {
+.login-form button,
+.management-section button,
+.show-all-eoi {
     padding: 14px 30px;
 
     font-family: inherit;
@@ -710,7 +720,9 @@ body {
 /* Submit button */
 
 .form-buttons button[type="submit"],
-.login-form button[type="submit"] {
+.login-form button[type="submit"],
+.management-section button[type="submit"],
+.show-all-eoi {
     background-color: #1a365d;
     color: #ffffff;
 
@@ -718,7 +730,9 @@ body {
 }
 
 .form-buttons button[type="submit"]:hover,
-.login-form button[type="submit"]:hover {
+.login-form button[type="submit"]:hover,
+.management-section button[type="submit"]:hover,
+.show-all-eoi:hover {
     background-color: #2b6cb0;
     border-color: #2b6cb0;
 
@@ -753,7 +767,8 @@ body {
 }
 
 /* About Page */
-.about-page {
+.about-page,
+.management-container {
     max-width: 1000px;
     margin: 2rem auto;
     padding: 0 1rem;
@@ -761,7 +776,8 @@ body {
 }
 
 
-.about-main section {
+.about-main section,
+.management-container section {
     display: flow-root;
     background-color: #ffffff;
     margin: 2rem 0;
@@ -902,6 +918,46 @@ body {
     grid-column: 1 / -1;
 }
 
+/* Management Page Styling */
+.management-section {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    margin-top: 15px;
+}
+
+.management-section form {
+    text-align: center;
+}
+
+.management-section form button {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 100%;
+}
+
+.management-results-sort {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 30px;
+}
+
+.management-container button,
+.show-all-eoi {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 5px;
+    text-decoration: none;
+}
+
+.management-container input {
+    margin-bottom: 0.5rem;
+}
 
 /* Tablet & smaller desktop */
 @media (max-width: 1100px) {
@@ -949,6 +1005,9 @@ body {
     #table-section {
         text-align: center;
     }
+
+    /* management styling */
+
 }
 
 /* Tablet & mobile */
@@ -991,20 +1050,24 @@ body {
     }
 
     .home-page table,
-    .about-page table {
+    .about-page table,
+    .eoi-table table {
         text-align: center;
         font-size: 0.75rem;
     }
 
     .about-page td,
-    th {
+    th,
+    .eoi-table td, th {
         font-size: 0.56rem;
     }
 
     .home-page th,
     .home-page td,
     .about-page th,
-    .about-page td {
+    .about-page td,
+    .eoi-table th,
+    .eoi-table td {
         padding: 0.1rem 0.5rem;
     }
 
@@ -1013,6 +1076,14 @@ body {
     .home-page table caption {
         margin-bottom: 15px;
         font-size: 1.1rem;
+    }
+
+    .management-container select,
+    .management-section button,
+    .management-section input,
+    .show-all-eoi {
+        font-size: 0.56rem;
+        padding: 0.5rem 0.1rem;
     }
 
     /* Apply */

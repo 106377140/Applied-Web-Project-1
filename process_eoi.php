@@ -253,7 +253,7 @@ try {
 
         CONSTRAINT fk_eoi_jobref
             FOREIGN KEY (jobref)
-            REFERENCES jobs(jobref)
+            REFERENCES jobs(job_ref)
             ON DELETE RESTRICT
             ON UPDATE CASCADE
 
@@ -265,7 +265,7 @@ try {
     }
 
     #Check if the job reference exists in the jobs table
-    $job_sql = "SELECT jobref FROM jobs WHERE jobref = ?";
+    $job_sql = "SELECT job_ref FROM jobs WHERE job_ref = ?";
 
     $job_stmt = $conn->prepare($job_sql);
     $job_stmt->bind_param("s", $jobref);
