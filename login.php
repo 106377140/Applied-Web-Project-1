@@ -14,7 +14,7 @@ unset($_SESSION["login_error"]);
 
 </head>
 
-<main>
+<main class="login-container">
     <section class="login-intro">
         <h2>Log into Techsync</h2>
     </section>
