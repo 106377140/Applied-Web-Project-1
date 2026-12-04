@@ -249,12 +249,39 @@ try {
         skills VARCHAR(255),
         otherskills TEXT,
         status ENUM('New', 'Current', 'Final')
-            NOT NULL DEFAULT 'New'
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4";
+            NOT NULL DEFAULT 'New',
+
+        CONSTRAINT fk_eoi_jobref
+            FOREIGN KEY (jobref)
+            REFERENCES jobs(jobref)
+            ON DELETE RESTRICT
+            ON UPDATE CASCADE
+
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        COLLATE=utf8mb4_general_ci";
 
     if (!$conn->query($create_table)) {
         throw new RuntimeException("Unable to create EOI table.");
     }
+
+    #Check if the job reference exists in the jobs table
+    $job_sql = "SELECT jobref FROM jobs WHERE jobref = ?";
+
+    $job_stmt = $conn->prepare($job_sql);
+    $job_stmt->bind_param("s", $jobref);
+    $job_stmt->execute();
+    $job_stmt->store_result();
+
+    if ($job_stmt->num_rows === 0) {
+        $job_stmt->close();
+
+        $errors[] = "Job Reference Number does not exist.";
+
+        show_result(false, $errors);
+        exit();
+    }
+
+    $job_stmt->close();
 
     $sql = "INSERT INTO eoi (
                 jobref, firstname, lastname, dob,
