@@ -13,5 +13,5 @@ require_once "auth.php";
 
     <title>Techsync | <?= htmlspecialchars($pageTitle ?? "Home") ?></title>
 
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles\styles.css">
     <link rel="icon" type="image/x-icon" href="favicon.ico">
