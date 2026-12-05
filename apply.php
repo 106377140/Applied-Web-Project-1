@@ -172,6 +172,7 @@ include 'header.inc';
                     pattern="[0-9]{8,12}"
                     maxlength="12"
                     title="Enter 8 to 12 digits" required>
+            </div>
 
             <!-- Skills -->
             <fieldset class="form-group">
