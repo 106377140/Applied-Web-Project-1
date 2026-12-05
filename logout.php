@@ -33,6 +33,7 @@ if (ini_get("session.use_cookies")) {
 }
 
 // Destroy session
+$_SESSION = [];
 session_destroy();
 
 header("Location: login.php");
